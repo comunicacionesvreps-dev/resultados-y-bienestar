@@ -83,7 +83,7 @@ button{font:inherit}
 @media (max-width:640px){.co,.reto{grid-template-columns:minmax(0,1fr)}.co svg{max-width:220px}}
 
 /* medidores */
-.hud{position:sticky;top:0;z-index:5;background:var(--bg);padding:6px 0 10px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+.hud{position:sticky;top:0;z-index:7;background:var(--bg);padding:6px 0 10px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
 .meter{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:10px 14px;display:flex;flex-direction:column;gap:6px;position:relative}
 .meter .lab{display:flex;justify-content:space-between;align-items:center;gap:8px;font-weight:700;font-size:.95rem}
 .meter .lab span{display:flex;align-items:center;gap:8px}
@@ -132,6 +132,13 @@ button{font:inherit}
 .chip.up{background:var(--ok-soft);color:var(--ok)}.chip.down{background:var(--accent-soft);color:var(--accent)}.chip.zero{background:var(--surface-2);color:var(--muted)}
 .chosen{font-size:.9rem;color:var(--muted)}
 
+.veil{position:fixed;inset:0;z-index:6;background:color-mix(in srgb,var(--bg) 78%,transparent);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);display:flex;justify-content:center;align-items:flex-start;padding:16px;overflow-y:auto}
+.win{background:var(--surface);border:1px solid var(--line);border-radius:16px;box-shadow:0 12px 32px rgba(0,0,0,.14);width:100%;max-width:560px;padding:24px;display:flex;flex-direction:column;gap:14px;transform-origin:top center;animation:winIn .35s cubic-bezier(.2,.8,.3,1)}
+@keyframes winIn{from{opacity:0;transform:translateY(-10px) scaleY(.92)}to{opacity:1;transform:none}}
+.whead{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.pick{border-radius:999px;background:var(--surface-2);padding:3px 12px;font-weight:700;font-size:.85rem;color:var(--muted)}
+.win .what{font-size:1.1rem;line-height:1.5}
+.choice:disabled{cursor:default;opacity:.6}
 .twist{background:var(--accent-soft);border-left:4px solid var(--accent);border-radius:8px;padding:10px 12px;font-weight:600}
 .sum{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
 .sum li{display:flex;gap:10px;align-items:flex-start;border-bottom:1px solid var(--line);padding-bottom:8px;font-size:.95rem}
@@ -142,7 +149,7 @@ button{font:inherit}
 .fin{font-size:1.6rem}.fin.eq{color:var(--ok)}.fin.early{color:var(--accent)}
 @media (max-width:760px){.card .pic{aspect-ratio:auto;height:140px}}
 @media (prefers-reduced-motion:no-preference){.panel{animation:in .25s ease-out}@keyframes in{from{opacity:.6;transform:translateY(4px)}to{opacity:1;transform:none}}}
-@media (prefers-reduced-motion:reduce){.cbar{display:none}.fill,.card{transition:none}.card.in,.delta.show{animation:none}.delta.show{opacity:1}}
+@media (prefers-reduced-motion:reduce){.win{animation:none}.cbar{display:none}.fill,.card{transition:none}.card.in,.delta.show{animation:none}.delta.show{opacity:1}}
 </style>
 </head>
 <body>
@@ -399,7 +406,7 @@ function caseView(){
 function playView(){
   const d=D[st.i];
   const extra=Object.keys(d.v||{}).filter(f=>st.flags.includes(f)).map(f=>d.v[f]);
-  const card=`<article class="card${st.phase==='ask'?' in':''}" id="card">
+  const card=`<article class="card in" id="card">
       <div class="pic">${PIC[d.pic]}</div>
       <div class="body">
         <div class="day"><span>${esc(d.day)}</span><span>Decisión ${st.i+1} de ${TOTAL}</span></div>
@@ -408,26 +415,30 @@ function playView(){
         ${extra.map(x=>`<p class="twist">${esc(x)}</p>`).join('')}
       </div>
     </article>`;
-  let side;
-  if(st.phase==='ask'){
-    side=`<div class="choices">
+  const side=`<div class="choices">
       <p class="q">¿Qué haces?</p>
       ${d.o.map((o,k)=>`<button class="choice" type="button" id="op${k}" data-k="${k}"><span class="n">${L[k]}</span><span>${esc(o.t)}</span></button>`).join('')}
       <p class="hint"><svg viewBox="0 0 24 24"><path d="M8 7l-4 5 4 5M16 7l4 5-4 5M4 12h16"/></svg>Toca una opción o desliza la tarjeta: a la izquierda para A, a la derecha para B.</p>
     </div>`;
-  }else{
-    const k=st.log.at(-1), o=d.o[k], e=eff(d,o);
-    const over=st.B+e.b<=0||st.R+e.r<=0;
-    side=`<div class="result panel" style="padding:20px">
-      <span class="eyebrow">Lo que pasó</span>
-      <p class="chosen">Elegiste ${L[k]}: ${esc(o.t)}</p>
+  view.innerHTML=hud()+`<div class="deck">${card}${side}</div>`;
+  bindAsk();
+}
+
+function showResult(k,e){
+  const d=D[st.i], o=d.o[k];
+  const over=st.B+e.b<=0||st.R+e.r<=0;
+  const veil=document.createElement('div');
+  veil.className='veil'; veil.id='veil';
+  veil.innerHTML=`<div class="win" role="dialog" aria-modal="true" aria-labelledby="wt">
+      <div class="whead"><span class="eyebrow" id="wt">Lo que pasó</span><span class="pick">Elegiste ${L[k]}</span></div>
       <p class="what">${esc(o.c)}</p>
       <div class="chips"><span class="chip ${cls(e.b)}">Bienestar ${sign(e.b)}</span><span class="chip ${cls(e.r)}">Resultados ${sign(e.r)}</span></div>
       <div class="row end"><button class="btn" id="next" type="button">${over||st.i===TOTAL-1?'Ver el desenlace':'Siguiente decisión'}</button></div>
     </div>`;
-  }
-  view.innerHTML=hud()+`<div class="deck">${card}${side}</div>`;
-  if(st.phase==='ask')bindAsk(); else document.getElementById('next').onclick=next;
+  document.body.appendChild(veil);
+  const h=document.getElementById('hud');
+  if(h)veil.style.paddingTop=Math.max(16,h.getBoundingClientRect().bottom+12)+'px';
+  const nb=document.getElementById('next'); nb.onclick=next; try{nb.focus({preventScroll:true})}catch(_){}
 }
 
 function bindAsk(){
@@ -454,13 +465,16 @@ function choose(k){
   st.phase='busy';
   card.style.transform=''; card.classList.add(k===0?'out-l':'out-r');
   setTimeout(()=>{
-    st.log.push(k); st.phase='done'; playView();
+    st.log.push(k); st.phase='done';
+    view.querySelectorAll('.choice').forEach(b=>{b.disabled=true});
+    showResult(k,e);
     if(o.flag)st.flags.push(o.flag);
     requestAnimationFrame(()=>requestAnimationFrame(()=>{st.B=clamp(st.B+e.b); st.R=clamp(st.R+e.r); bump('B',e.b); bump('R',e.r)}));
   },window.matchMedia('(prefers-reduced-motion:reduce)').matches?0:330);
 }
 
 function next(){
+  const v=document.getElementById('veil'); if(v)v.remove();
   if(st.B===0||st.R===0||st.i===TOTAL-1){st.screen='end';render();up();return}
   st.i++; st.phase='ask'; render(); up();
 }
