@@ -504,9 +504,9 @@ function endView(){
     <ul class="sum">${rows}</ul>
     <div class="rule"><h3>Lo que se pudo anticipar</h3><p style="margin-top:6px">Varias de estas situaciones se pudieron prever: las prioridades confusas, el cambio del cliente, la llegada de un cliente grande. Cuando te anticipas, planeas y te adaptas a tiempo, lograr resultados cuesta menos. Habilidades como el pensamiento estratégico, la adaptabilidad y la toma de riesgos te ayudan a allanar ese camino. Las descubrirás en la siguiente sección.</p></div>
     <div class="rule"><h3>Para reflexionar</h3><p style="margin-top:6px">Más que un puesto, liderar es poner en práctica ciertas actitudes. ¿Quien lidera debe tener todas las respuestas? No exactamente. Su tarea es llegar a acuerdos claros, sostener conversaciones honestas y hacer una pausa a tiempo, para construir un equipo que confía y crece. El liderazgo que inspira alcanza las metas sin dejar a nadie en el camino, ni siquiera a quien timonea el barco.</p></div>
-    <div class="row between"><button class="btn ghost" type="button" id="case">Volver al caso</button>${f.k==='eq'?'':'<button class="btn" type="button" id="again">Intentarlo de nuevo</button>'}</div>
+    ${f.k==='eq'?'':'<div class="row between"><button class="btn ghost" type="button" id="case">Volver al caso</button><button class="btn" type="button" id="again">Intentarlo de nuevo</button></div>'}
   </section>`;
-  document.getElementById('case').onclick=()=>{st=fresh();st.screen='case';render();up()};
+  const cb=document.getElementById('case'); if(cb)cb.onclick=()=>{st=fresh();st.screen='case';render();up()};
   const ag=document.getElementById('again'); if(ag)ag.onclick=()=>{st=fresh();st.screen='play';render();up()};
 }
 
