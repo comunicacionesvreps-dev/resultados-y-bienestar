@@ -1,0 +1,501 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Resultados y bienestar</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mulish:wght@400;600;700;800&display=swap">
+<style>
+/* VOICE: cercana y clara, como el resto del aplicativo Ruta de Empleabilidad
+   IDEA: cartas de decisión al estilo Reigns; cada carta es un día de trabajo y mueve dos medidores
+   PICTURE: la carta con su ilustración de la situación; arriba, Bienestar y Resultados como barras vivas
+   COLOUR and TYPE: estilo de la Ruta (Mulish, gris #ebebeb, tarjetas blancas, rojo Univalle #d0202e); verde para Bienestar, azul marino para Resultados
+   LAYOUT: una columna a todo el ancho del recuadro de Genially; en pantallas anchas, la carta y sus opciones lado a lado */
+:root{
+  --bg:#ebebeb; --surface:#ffffff; --surface-2:#f3f1ee; --line:rgba(44,38,32,.16);
+  --fg:#2c2620; --muted:#6b6155; --accent:#d0202e; --accent-dark:#a8141f; --accent-ink:#ffffff; --accent-soft:#f6dfe0;
+  --ok:#1f7a4a; --ok-soft:#e3f2e9; --navy:#1f2a44; --navy-soft:#e3e8f2; --navy-ink:#ffffff; --sun:#f5b82e;
+  --f:"Mulish", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; --r:12px;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#12171d; --surface:#1b222b; --surface-2:#242d38; --line:#33404e;
+  --fg:#e8edf2; --muted:#9aa7b5; --accent:#f07a82; --accent-dark:#e0606a; --accent-ink:#1a0d0f; --accent-soft:#3a2026;
+  --ok:#6fd39d; --ok-soft:#173126; --navy:#8fa6d6; --navy-soft:#1f2a3d; --navy-ink:#ffffff; color-scheme:dark;
+}}
+:root[data-theme="dark"]{
+  --bg:#12171d; --surface:#1b222b; --surface-2:#242d38; --line:#33404e;
+  --fg:#e8edf2; --muted:#9aa7b5; --accent:#f07a82; --accent-dark:#e0606a; --accent-ink:#1a0d0f; --accent-soft:#3a2026;
+  --ok:#6fd39d; --ok-soft:#173126; --navy:#8fa6d6; --navy-soft:#1f2a3d; --navy-ink:#ffffff; color-scheme:dark;
+}
+:root[data-theme="light"]{color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.5 var(--f);overflow-x:clip;padding:16px 16px 32px}
+.wrap{display:flex;flex-direction:column;gap:16px}
+h1,h2,h3{margin:0;line-height:1.2;text-wrap:balance}
+h1{font-size:1.75rem;font-weight:700}
+h2{font-size:1.35rem;font-weight:700}
+h3{font-size:1rem;font-weight:700}
+p{margin:0}
+.muted{color:var(--muted)}
+.small{font-size:.875rem}
+.eyebrow{font-size:.75rem;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);font-weight:700}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:clamp(18px,4vw,28px);display:flex;flex-direction:column;gap:16px}
+button{font:inherit}
+.btn{border:1px solid var(--accent);border-radius:999px;padding:11px 22px;min-height:44px;font-weight:700;cursor:pointer;background:var(--accent);color:var(--accent-ink)}
+.btn:hover:not(:disabled){background:var(--accent-dark);border-color:var(--accent-dark)}
+.btn.ghost{background:transparent;color:var(--accent)}
+.btn.ghost:hover:not(:disabled){background:var(--accent-soft)}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.end{justify-content:flex-end}
+.between{justify-content:space-between}
+.ic{flex:none;width:38px;height:38px;border-radius:50%;background:var(--accent-soft);display:grid;place-items:center}
+.ic svg{width:22px;height:22px;stroke:var(--accent);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+
+/* inicio */
+.splash{align-items:flex-start;padding:clamp(24px,5vw,44px)}
+.splash h2{font-size:1.6rem;max-width:22em}
+.big-ic{width:64px;height:64px;border-radius:50%;background:var(--accent);display:grid;place-items:center}
+.big-ic svg{width:32px;height:32px;stroke:#fff;fill:none;stroke-width:2.4;stroke-linecap:round}
+.tip{display:flex;gap:12px;align-items:center;background:var(--surface-2);border-radius:10px;padding:12px 14px;font-size:.95rem}
+.splash .row{align-self:stretch}
+.cbar{align-self:stretch;height:6px;border-radius:3px;background:var(--surface-2);overflow:hidden}
+.cbar i{display:block;height:100%;background:var(--accent);transform-origin:left;animation:count 10s linear forwards}
+@keyframes count{from{transform:scaleX(1)}to{transform:scaleX(0)}}
+
+/* caso */
+.tag{display:inline-block;align-self:flex-start;border-radius:999px;padding:4px 14px;font-weight:800;font-size:.9rem;background:var(--accent);color:var(--accent-ink)}
+.tag.navy{background:#1f2a44;color:#fff}
+.tag.purple{background:#5b3f9e;color:#fff}
+.co{display:grid;grid-template-columns:minmax(0,1fr) 170px;gap:18px;align-items:center}
+.co .name{font-size:1.35rem;font-weight:800;line-height:1.15;color:var(--navy)}
+.co .name span{display:block;font-size:.875rem;font-weight:600;color:var(--muted)}
+.co svg{width:100%;height:auto}
+.signals{display:grid;grid-template-columns:repeat(auto-fit,minmax(10.5em,1fr));gap:10px;margin:0;padding:0;list-style:none}
+@media (min-width:900px){.panel .signals{grid-template-columns:repeat(5,minmax(0,1fr))}}
+.signals li{display:flex;gap:10px;align-items:center;background:var(--surface-2);border-radius:10px;padding:10px 12px;font-size:.95rem;font-weight:600;line-height:1.3}
+.reto{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;align-items:center}
+.reto p{font-size:1.05rem}
+.mini{display:flex;flex-direction:column;gap:12px;background:var(--surface-2);border-radius:10px;padding:14px 16px}
+.mini .track{background:var(--surface)}
+@media (max-width:640px){.co,.reto{grid-template-columns:minmax(0,1fr)}.co svg{max-width:220px}}
+
+/* medidores */
+.hud{position:sticky;top:0;z-index:5;background:var(--bg);padding:6px 0 10px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+.meter{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:10px 14px;display:flex;flex-direction:column;gap:6px;position:relative}
+.meter .lab{display:flex;justify-content:space-between;align-items:center;gap:8px;font-weight:700;font-size:.95rem}
+.meter .lab span{display:flex;align-items:center;gap:8px}
+.meter .lab svg{width:20px;height:20px;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.meter .val{font-variant-numeric:tabular-nums;font-weight:800}
+.track{height:12px;border-radius:6px;background:var(--surface-2);overflow:hidden}
+.fill{height:100%;border-radius:6px;transition:width .8s cubic-bezier(.3,.8,.3,1),background .3s}
+.m-b .lab svg{stroke:var(--ok)}.m-b .fill{background:var(--ok)}
+.m-r .lab svg{stroke:var(--navy)}.m-r .fill{background:var(--navy)}
+.meter.low .fill{background:var(--accent)}
+.meter.low{border-color:var(--accent)}
+.delta{position:absolute;right:14px;top:-10px;font-weight:800;font-size:.95rem;padding:2px 10px;border-radius:999px;opacity:0;pointer-events:none}
+.delta.up{background:var(--ok-soft);color:var(--ok)}
+.delta.down{background:var(--accent-soft);color:var(--accent)}
+.delta.zero{background:var(--surface-2);color:var(--muted)}
+.delta.show{animation:pop 1.8s ease forwards}
+@keyframes pop{0%{opacity:0;transform:translateY(6px)}15%{opacity:1;transform:none}75%{opacity:1}100%{opacity:0;transform:translateY(-6px)}}
+
+/* carta */
+.deck{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:16px;align-items:start}
+@media (max-width:760px){.deck{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:16px;overflow:hidden;touch-action:pan-y;user-select:none;transition:transform .35s ease,opacity .35s ease;will-change:transform}
+.card.drag{transition:none}
+.card.out-l{transform:translateX(-120%) rotate(-12deg);opacity:0}
+.card.out-r{transform:translateX(120%) rotate(12deg);opacity:0}
+.card.in{animation:cardIn .4s ease}
+@keyframes cardIn{from{transform:translateY(18px) scale(.97);opacity:0}to{transform:none;opacity:1}}
+.card .pic{background:var(--surface-2);aspect-ratio:2/1;max-height:240px;width:100%}
+.card .pic svg{width:100%;height:100%;display:block}
+.card .body{padding:18px 20px 20px;display:flex;flex-direction:column;gap:10px}
+.day{display:flex;justify-content:space-between;gap:10px;font-size:.85rem;color:var(--muted);font-weight:700}
+.card .stmt{font-size:1.05rem}
+.choices{display:flex;flex-direction:column;gap:12px}
+.choices .q{font-weight:700}
+.choice{width:100%;display:flex;gap:12px;align-items:flex-start;text-align:left;border:2px solid var(--line);background:var(--surface);color:var(--fg);border-radius:14px;padding:14px;cursor:pointer;min-height:44px;transition:border-color .15s,background .15s,transform .15s}
+.choice .n{flex:none;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;font-weight:800;border:2px solid var(--accent);color:var(--accent);background:var(--surface)}
+.choice span:last-child{padding-top:4px}
+.choice:hover,.choice.lean{border-color:var(--accent);background:var(--accent-soft)}
+.choice.lean{transform:scale(1.02)}
+.hint{display:flex;align-items:center;gap:8px;font-size:.85rem;color:var(--muted)}
+.hint svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round}
+.result{display:flex;flex-direction:column;gap:12px}
+.result .what{background:var(--surface-2);border-radius:10px;padding:14px 16px;font-size:1.05rem}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border-radius:999px;padding:4px 12px;font-weight:800;font-size:.9rem;font-variant-numeric:tabular-nums}
+.chip.up{background:var(--ok-soft);color:var(--ok)}.chip.down{background:var(--accent-soft);color:var(--accent)}.chip.zero{background:var(--surface-2);color:var(--muted)}
+.chosen{font-size:.9rem;color:var(--muted)}
+
+.twist{background:var(--accent-soft);border-left:4px solid var(--accent);border-radius:8px;padding:10px 12px;font-weight:600}
+.sum{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.sum li{display:flex;gap:10px;align-items:flex-start;border-bottom:1px solid var(--line);padding-bottom:8px;font-size:.95rem}
+.dot{flex:none;width:12px;height:12px;border-radius:50%;margin-top:6px}
+.dot.right{background:var(--ok)}.dot.wrong{background:var(--accent)}
+.lbl{font-weight:700;font-size:.875rem}.lbl.right{color:var(--ok)}.lbl.wrong{color:var(--accent)}
+.rule{border-radius:10px;background:var(--surface-2);padding:12px 14px}
+.fin{font-size:1.6rem}.fin.eq{color:var(--ok)}.fin.early{color:var(--accent)}
+@media (max-width:760px){.card .pic{aspect-ratio:auto;height:140px}}
+@media (prefers-reduced-motion:no-preference){.panel{animation:in .25s ease-out}@keyframes in{from{opacity:.6;transform:translateY(4px)}to{opacity:1;transform:none}}}
+@media (prefers-reduced-motion:reduce){.cbar{display:none}.fill,.card{transition:none}.card.in,.delta.show{animation:none}.delta.show{opacity:1}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header style="display:flex;flex-direction:column;gap:6px">
+    <span class="eyebrow">Un liderazgo que inspira</span>
+    <h1>Estudio de caso: resultados y bienestar</h1>
+  </header>
+  <main id="view" aria-live="polite" style="display:flex;flex-direction:column;gap:16px"></main>
+</div>
+
+<template id="inicio">
+  <section class="panel splash">
+    <span class="big-ic"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg></span>
+    <span class="eyebrow">Actividad</span>
+    <h2>Es tiempo de poner en práctica tus conocimientos</h2>
+    <p>Analiza el estudio de caso que te presentamos a continuación.</p>
+    <p class="tip"><span class="ic"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></span><span><b>Si estás desde el celular,</b> amplía la pantalla para visualizar bien la actividad.</span></p>
+    <div class="cbar" aria-hidden="true"><i></i></div>
+    <div class="row end"><button class="btn" id="go" type="button">Ver el caso</button></div>
+  </section>
+</template>
+
+<template id="caso">
+  <section class="panel">
+    <span class="tag navy">La empresa</span>
+    <div class="co">
+      <div style="display:flex;flex-direction:column;gap:12px">
+        <div class="name">Syntaxis Global Solutions<span>Consultora en transformación digital</span></div>
+        <p>En los últimos años, Syntaxis ha vivido un crecimiento acelerado: abrió oficinas en otros países, sumó clientes internacionales y multiplicó sus proyectos. El negocio va muy bien, pero el ritmo de trabajo se ha vuelto cada vez más intenso.</p>
+      </div>
+      <svg viewBox="0 0 170 130" aria-hidden="true">
+        <circle cx="62" cy="62" r="46" fill="#cfe0f5"/>
+        <path d="M30 44c14 6 18-6 30 0s10 18 22 14 14-12 24-6M24 74c12-4 20 6 32 2s18-12 30-6 14 12 26 8" stroke="#7aa3d6" stroke-width="5" fill="none" stroke-linecap="round"/>
+        <rect x="70" y="96" width="16" height="22" rx="2" fill="#9db4cf"/>
+        <rect x="92" y="84" width="16" height="34" rx="2" fill="#7c97b8"/>
+        <rect x="114" y="68" width="16" height="50" rx="2" fill="#4f6d92"/>
+        <rect x="136" y="48" width="16" height="70" rx="2" fill="#1f2a44"/>
+        <path d="M58 104 Q100 92 150 26" stroke="#d0202e" stroke-width="6" fill="none" stroke-linecap="round"/>
+        <path d="M138 24 L156 18 L152 38 Z" fill="#d0202e"/>
+      </svg>
+    </div>
+  </section>
+
+  <section class="panel">
+    <span class="tag">Situación del equipo</span>
+    <p>El equipo de <b>Estrategia y Soluciones</b>, conformado por 18 personas, carga con buena parte de los nuevos proyectos. Hoy muestra señales claras de desgaste laboral:</p>
+    <ul class="signals">
+      <li><span class="ic"><svg viewBox="0 0 24 24"><path d="M12 3a7 7 0 0 0-4 12.7V20h8v-4.3A7 7 0 0 0 12 3z"/><path d="M9 10c1-1.5 2-1.5 3 0s2 1.5 3 0"/></svg></span>Incapacidades por ansiedad y fatiga</li>
+      <li><span class="ic"><svg viewBox="0 0 24 24"><path d="M14 4h5v16h-5"/><path d="M10 16l-4-4 4-4M6 12h10"/></svg></span>Renuncias</li>
+      <li><span class="ic"><svg viewBox="0 0 24 24"><path d="M12 3 2 20h20z"/><path d="M12 10v4M12 17v.5"/></svg></span>Errores de coordinación</li>
+      <li><span class="ic"><svg viewBox="0 0 24 24"><path d="m3 8 9-4 9 4-9 4z"/><path d="m3 12 9 4 9-4M3 16l9 4 9-4"/></svg></span>Sobrecarga de tareas</li>
+      <li><span class="ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.7M12 17v.5"/></svg></span>Falta de claridad en las prioridades</li>
+    </ul>
+  </section>
+
+  <section class="panel">
+    <span class="tag purple">Tu reto</span>
+    <div class="reto">
+      <p>Desde hoy, <b>tú lideras el equipo de Estrategia y Soluciones</b>. La gerencia espera que el equipo cumpla con los nuevos clientes internacionales, y el equipo necesita recuperar el aire. En los próximos días tomarás siete decisiones. Cada una afectará el bienestar del equipo y los resultados del proyecto. ¿Es posible cuidar ambos?</p>
+      <div class="mini">
+        <p class="small"><b>Así funciona:</b> arriba verás dos medidores. Tus decisiones los harán subir o bajar. Si alguno llega a cero, el proyecto se detiene.</p>
+        <div class="meter m-b" style="border:0;padding:0;background:none"><div class="lab"><span><svg viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg>Bienestar</span></div><div class="track"><div class="fill" style="width:35%"></div></div></div>
+        <div class="meter m-r" style="border:0;padding:0;background:none"><div class="lab"><span><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Resultados</span></div><div class="track"><div class="fill" style="width:50%"></div></div></div>
+      </div>
+    </div>
+    <div class="row end"><button class="btn" id="start" type="button">Empezar</button></div>
+  </section>
+</template>
+
+<script>
+{
+const PIC={
+urgente:`<svg viewBox="0 0 600 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+  <rect width="600" height="300" fill="#fbe9ea"/>
+  <rect x="0" y="230" width="600" height="70" fill="#e9c9c2"/>
+  <rect x="150" y="214" width="300" height="20" rx="4" fill="#b98f7f"/>
+  <g transform="rotate(-6 300 180)"><rect x="205" y="98" width="170" height="118" rx="6" fill="#fff" stroke="#d9c7c2" stroke-width="2"/></g>
+  <g transform="rotate(4 300 170)"><rect x="215" y="86" width="170" height="122" rx="6" fill="#fff" stroke="#d9c7c2" stroke-width="2"/><path d="M235 112h110M235 128h90M235 144h120" stroke="#d9c7c2" stroke-width="6" stroke-linecap="round"/></g>
+  <g transform="rotate(-2 300 160)"><rect x="210" y="74" width="170" height="124" rx="6" fill="#fff" stroke="#d9c7c2" stroke-width="2"/><path d="M230 98h120M230 114h96M230 130h110M230 146h70" stroke="#e3d6d2" stroke-width="6" stroke-linecap="round"/>
+    <g transform="rotate(-14 300 160)"><rect x="232" y="152" width="124" height="34" rx="4" fill="none" stroke="#d0202e" stroke-width="4"/><text x="294" y="176" text-anchor="middle" font-family="Mulish,Arial,sans-serif" font-weight="800" font-size="20" fill="#d0202e" letter-spacing="2">URGENTE</text></g></g>
+  <g transform="rotate(10 470 120)"><rect x="410" y="96" width="112" height="30" rx="4" fill="#fff" stroke="#d0202e" stroke-width="3"/><text x="466" y="117" text-anchor="middle" font-family="Mulish,Arial,sans-serif" font-weight="800" font-size="16" fill="#d0202e" letter-spacing="1.5">URGENTE</text></g>
+  <g transform="rotate(-12 120 150)"><rect x="66" y="134" width="112" height="30" rx="4" fill="#fff" stroke="#d0202e" stroke-width="3"/><text x="122" y="155" text-anchor="middle" font-family="Mulish,Arial,sans-serif" font-weight="800" font-size="16" fill="#d0202e" letter-spacing="1.5">URGENTE</text></g>
+  <circle cx="110" cy="66" r="34" fill="#fff" stroke="#2c2620" stroke-width="4"/><path d="M110 66V46M110 66l14 8" stroke="#2c2620" stroke-width="4" stroke-linecap="round"/>
+  <path d="M500 30l8 14M520 40l-12 8M488 46l14-2" stroke="#d0202e" stroke-width="4" stroke-linecap="round"/>
+</svg>`,
+cliente:`<svg viewBox="0 0 600 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+  <rect width="600" height="300" fill="#e3e8f2"/>
+  <circle cx="150" cy="150" r="88" fill="#cfe0f5" stroke="#7aa3d6" stroke-width="4"/>
+  <ellipse cx="150" cy="150" rx="38" ry="88" fill="none" stroke="#7aa3d6" stroke-width="3"/>
+  <path d="M62 150h176M74 108h152M74 192h152" stroke="#7aa3d6" stroke-width="3"/>
+  <path d="M232 96c40-34 90-40 130-20" stroke="#1f2a44" stroke-width="4" fill="none" stroke-dasharray="8 8" stroke-linecap="round"/>
+  <path d="M352 66l18 12-20 8z" fill="#1f2a44"/>
+  <rect x="300" y="96" width="140" height="170" rx="8" fill="#fff" stroke="#9db4cf" stroke-width="2"/>
+  <path d="M320 124h90M320 142h70" stroke="#d6dfeb" stroke-width="6" stroke-linecap="round"/>
+  <path d="M320 166h96" stroke="#d6dfeb" stroke-width="6" stroke-linecap="round"/><path d="M314 166h108" stroke="#d0202e" stroke-width="3"/>
+  <path d="M320 190h60" stroke="#d6dfeb" stroke-width="6" stroke-linecap="round"/><path d="M314 190h76" stroke="#d0202e" stroke-width="3"/>
+  <path d="M320 214h84M320 232h56" stroke="#f0a7ac" stroke-width="6" stroke-linecap="round"/>
+  <path d="M424 200l18-6-4 18" fill="none" stroke="#d0202e" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="460" y="70" width="104" height="100" rx="8" fill="#fff" stroke="#1f2a44" stroke-width="3"/>
+  <rect x="460" y="70" width="104" height="24" rx="8" fill="#1f2a44"/><rect x="460" y="86" width="104" height="8" fill="#1f2a44"/>
+  <path d="M482 64v14M542 64v14" stroke="#1f2a44" stroke-width="4" stroke-linecap="round"/>
+  <g fill="#c9d3e3"><circle cx="482" cy="112" r="5"/><circle cx="502" cy="112" r="5"/><circle cx="522" cy="112" r="5"/><circle cx="542" cy="112" r="5"/><circle cx="482" cy="132" r="5"/><circle cx="502" cy="132" r="5"/><circle cx="542" cy="132" r="5"/><circle cx="482" cy="152" r="5"/><circle cx="502" cy="152" r="5"/></g>
+  <circle cx="522" cy="132" r="12" fill="none" stroke="#d0202e" stroke-width="3.5"/>
+</svg>`};
+
+Object.assign(PIC,{
+regreso:`<svg viewBox="0 0 600 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+  <rect width="600" height="300" fill="#fdf1d6"/>
+  <rect x="0" y="236" width="600" height="64" fill="#f0dcae"/>
+  <rect x="96" y="58" width="132" height="178" rx="6" fill="#c99b5f"/>
+  <path d="M110 70h104v166H110z" fill="#fff7e6"/>
+  <path d="M110 70l58 14v152l-58 0z" fill="#b5844a"/>
+  <circle cx="160" cy="160" r="5" fill="#fdf1d6"/>
+  <circle cx="300" cy="112" r="26" fill="#e9b893"/>
+  <path d="M276 104c2-22 46-24 50 0-14-6-34-6-50 0z" fill="#4a3428"/>
+  <path d="M262 236c0-56 16-90 38-90s38 34 38 90z" fill="#1f7a4a"/>
+  <rect x="322" y="152" width="30" height="46" rx="8" fill="#2c6e9c"/>
+  <path d="M330 152v-8h14v8" stroke="#2c6e9c" stroke-width="4" fill="none"/>
+  <rect x="400" y="96" width="118" height="100" rx="8" fill="#fff" stroke="#c99b5f" stroke-width="3"/>
+  <rect x="400" y="96" width="118" height="26" rx="8" fill="#d0202e"/><rect x="400" y="112" width="118" height="10" fill="#d0202e"/>
+  <text x="459" y="172" text-anchor="middle" font-family="Mulish,Arial,sans-serif" font-weight="800" font-size="40" fill="#2c2620">1</text>
+  <path d="M470 236c0-30 10-46 22-46s22 16 22 46z" fill="#7bb37f"/><path d="M492 190v-18M492 186c-10-8-18-6-20 2M492 180c8-10 18-8 20 0" stroke="#4d8f55" stroke-width="4" fill="none" stroke-linecap="round"/>
+</svg>`,
+error:`<svg viewBox="0 0 600 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+  <rect width="600" height="300" fill="#f3f1ee"/>
+  <path d="M120 100h110v30a18 18 0 1 0 0 36v34H120z" fill="#7aa3d6"/>
+  <path d="M290 100h110v100H290v-34a18 18 0 1 1 0-36z" fill="#1f2a44" transform="translate(30 26) rotate(8 345 150)"/>
+  <path d="M262 128l24 24M286 128l-24 24" stroke="#d0202e" stroke-width="6" stroke-linecap="round"/>
+  <circle cx="490" cy="110" r="46" fill="#fff" stroke="#2c2620" stroke-width="4"/>
+  <path d="M490 110V80M490 110l22 12" stroke="#2c2620" stroke-width="4" stroke-linecap="round"/>
+  <path d="M452 64a54 54 0 0 1 34-12" stroke="#d0202e" stroke-width="5" fill="none" stroke-linecap="round"/>
+  <rect x="440" y="182" width="104" height="40" rx="20" fill="#d0202e"/>
+  <text x="492" y="209" text-anchor="middle" font-family="Mulish,Arial,sans-serif" font-weight="800" font-size="19" fill="#fff">+1 día</text>
+  <rect x="0" y="252" width="600" height="48" fill="#e4dfd8"/>
+</svg>`,
+idea:`<svg viewBox="0 0 600 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+  <rect width="600" height="300" fill="#efe9f8"/>
+  <rect x="130" y="40" width="340" height="190" rx="10" fill="#fff" stroke="#5b3f9e" stroke-width="4"/>
+  <path d="M300 230v40M250 270h100" stroke="#5b3f9e" stroke-width="6" stroke-linecap="round"/>
+  <circle cx="300" cy="118" r="40" fill="#f5b82e"/>
+  <rect x="284" y="156" width="32" height="22" rx="4" fill="#9a8f86"/>
+  <path d="M288 166h24" stroke="#fff" stroke-width="3"/>
+  <path d="M300 62v-14M246 80l-10-10M354 80l10-10M236 118h-14M378 118h-14" stroke="#f5b82e" stroke-width="5" stroke-linecap="round"/>
+  <path d="M290 122l10-14 10 14" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round"/>
+  <rect x="160" y="160" width="70" height="52" rx="4" fill="#ffe08a" transform="rotate(-6 195 186)"/>
+  <rect x="372" y="156" width="70" height="52" rx="4" fill="#bfe3c8" transform="rotate(5 407 182)"/>
+  <circle cx="64" cy="210" r="22" fill="#e9b893"/><path d="M30 290c0-40 14-60 34-60s34 20 34 60z" fill="#5b3f9e"/>
+</svg>`,
+limite:`<svg viewBox="0 0 600 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+  <rect width="600" height="300" fill="#1f2a44"/>
+  <circle cx="500" cy="64" r="30" fill="#f5e7b8"/><circle cx="514" cy="54" r="28" fill="#1f2a44"/>
+  <g fill="#f5e7b8"><circle cx="420" cy="40" r="2.5"/><circle cx="560" cy="120" r="2"/><circle cx="380" cy="90" r="2"/><circle cx="80" cy="50" r="2.5"/><circle cx="150" cy="30" r="2"/></g>
+  <rect x="0" y="226" width="600" height="74" fill="#2c3a5c"/>
+  <rect x="180" y="132" width="200" height="94" rx="8" fill="#9db4cf"/><rect x="190" y="142" width="180" height="74" rx="4" fill="#cfe0f5"/>
+  <path d="M150 226h260" stroke="#7c97b8" stroke-width="10" stroke-linecap="round"/>
+  <path d="M110 226V160l-30-24" stroke="#f5b82e" stroke-width="6" fill="none" stroke-linecap="round"/><path d="M60 128l40 0-14 26z" fill="#f5b82e"/>
+  <g fill="#fff"><rect x="420" y="190" width="26" height="36" rx="4"/><rect x="454" y="196" width="26" height="30" rx="4"/><rect x="488" y="186" width="26" height="40" rx="4"/></g>
+  <rect x="210" y="82" width="74" height="34" rx="6" fill="none" stroke="#f07a82" stroke-width="4"/><rect x="284" y="92" width="6" height="14" rx="2" fill="#f07a82"/><rect x="216" y="88" width="14" height="22" rx="2" fill="#f07a82"/>
+  <path d="M206 186h148M206 200h96" stroke="#7c97b8" stroke-width="6" stroke-linecap="round"/>
+</svg>`,
+grande:`<svg viewBox="0 0 600 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+  <rect width="600" height="300" fill="#e3f2e9"/>
+  <g fill="#9db4cf"><rect x="40" y="140" width="60" height="120"/><rect x="110" y="100" width="70" height="160"/><rect x="480" y="120" width="70" height="140"/></g>
+  <rect x="210" y="40" width="160" height="220" fill="#1f2a44"/>
+  <g fill="#f5e7b8">${[0,1,2,3,4,5].map(r=>[0,1,2,3].map(c=>`<rect x="${226+c*36}" y="${58+r*30}" width="20" height="16"/>`).join('')).join('')}</g>
+  <path d="M290 40V12" stroke="#2c2620" stroke-width="3"/><path d="M290 12h30l-8 8 8 8h-30z" fill="#d0202e"/>
+  <rect x="380" y="150" width="96" height="120" rx="6" fill="#fff" stroke="#1f7a4a" stroke-width="3"/>
+  <path d="M396 174h64M396 192h52M396 210h64" stroke="#cfe3d6" stroke-width="6" stroke-linecap="round"/>
+  <path d="M396 244c10-14 18 8 28-4s14 6 26-2" stroke="#1f2a44" stroke-width="3" fill="none" stroke-linecap="round"/>
+  <rect x="0" y="260" width="600" height="40" fill="#bcdcc7"/>
+</svg>`});
+
+const D=[
+ {day:'Lunes',t:'Todo es urgente',pic:'urgente',g:'Comunicación y acompañamiento',
+  s:'Todo llega marcado como urgente y las instrucciones cambian cada semana. Varias personas te dicen que ya no saben qué es lo más importante.',
+  o:[{t:'Envías un correo con todas las tareas pendientes y pides que estén listas el viernes.',b:-15,r:10,flag:'urgente',
+      c:'El viernes se entregan muchas tareas, pero nadie sabe cuáles importaban más. Dos personas se quedaron hasta la medianoche.'},
+     {t:'Reúnes al equipo para escuchar cómo está, definir juntos tres prioridades y repartir mejor la carga.',b:10,r:5,ok:true,
+      c:'La reunión toma una mañana, pero el equipo sale sabiendo qué hacer primero. Por primera vez en semanas, se nota alivio.'}]},
+ {day:'Martes',t:'El cliente cambia las reglas',pic:'cliente',g:'Comunicación y decisiones éticas',
+  s:'Un cliente internacional pide cambios grandes en el proyecto, pero quiere conservar la fecha de entrega.',
+  o:[{t:'Revisas con el equipo qué implica el cambio y le propones al cliente una entrega por fases: lo esencial a tiempo y el resto dos semanas después.',b:5,r:5,ok:true,
+      c:'El cliente acepta el plan por fases. El equipo siente que su opinión contó.'},
+     {t:'Le dices al cliente que no es posible hacer cambios, para no cargar más al equipo.',b:5,r:-15,flag:'cliente',
+      c:'El equipo respira, pero el cliente se molesta y la gerencia pide explicaciones.'}]},
+ {day:'Miércoles',t:'El regreso de Andrés',pic:'regreso',g:'Empatía, acompañamiento y retroalimentación',
+  s:'Andrés, uno de los consultores, regresa al trabajo después de una incapacidad por ansiedad y fatiga.',
+  v:{urgente:'Sobre su escritorio lo espera la lista de pendientes urgentes del lunes.'},
+  o:[{t:'Lo pones al día de inmediato con todo lo que quedó pendiente durante su ausencia.',b:-15,r:10,
+      c:'Andrés cumple, pero al final de la semana vuelve a verse agotado.'},
+     {t:'Conversas con él en privado, le preguntas qué necesita de ti para su regreso, acuerdan una carga gradual y programan un seguimiento semanal.',b:10,r:0,ok:true,
+      c:'Andrés te cuenta que lo que más le pesaba era no saber qué era prioritario, y tomas nota. Se reintegra a su ritmo y al equipo le queda claro que la salud importa.'}]},
+ {day:'Jueves',t:'El error de coordinación',pic:'error',g:'Retroalimentación y comunicación',
+  s:'Por un error de coordinación entre dos consultores, una entrega se retrasa un día. Tu primera reacción es de enojo.',
+  v:{urgente:'El error ocurrió porque los dos trabajaban, sin saberlo, en la misma tarea de la lista urgente.'},
+  o:[{t:'Tomas aire, hablas en privado con los dos, buscan juntos la causa, revisas qué está fallando en la comunicación del equipo y acuerdan una revisión antes de cada entrega.',b:5,r:10,ok:true,
+      c:'Descubren que nadie sabía quién revisaba qué. Con el nuevo acuerdo, el error no se repite.'},
+     {t:'Lo dejas pasar para no sumar tensión a un equipo que ya está cansado.',b:5,r:-10,
+      c:'El ambiente sigue tranquilo, pero la semana siguiente el mismo error retrasa otra entrega.'}]},
+ {day:'Viernes',t:'La idea de Laura',pic:'idea',g:'Decisiones éticas',
+  s:'La gerencia te pide presentar una propuesta para un nuevo mercado. La mejor idea es de Laura, analista del equipo.',
+  o:[{t:'Presentas la propuesta como tuya: al final, eres quien responde por el equipo.',b:-15,r:5,flag:'merito',
+      c:'La gerencia te felicita. Laura no dice nada, pero deja de proponer ideas en las reuniones.'},
+     {t:'Presentas la propuesta, explicas que fue idea de Laura y la invitas a exponer la parte técnica.',b:10,r:5,ok:true,
+      c:'La gerencia valora al equipo y Laura sale motivada. Otras personas empiezan a compartir ideas.'}]},
+ {day:'Lunes siguiente',t:'Tú también estás al límite',pic:'limite',g:'Acompañamiento y coherencia',
+  s:'Llevas dos semanas trabajando hasta tarde. Te cuesta dormir y te irritas con facilidad.',
+  o:[{t:'Reconoces tus límites: delegas con claridad, reservas dos espacios fijos a la semana para acompañar al equipo y pides apoyo a la gerencia.',b:10,r:5,ok:true,
+      c:'Recuperas energía y el equipo te encuentra más disponible. Delegar le dio a otras personas la oportunidad de crecer.'},
+     {t:'Trabajas más horas para atender todas las solicitudes: el equipo te necesita.',b:-15,r:5,
+      c:'Respondes a todo, pero con menos paciencia. Una reunión termina en un mal momento con el equipo.'}]},
+ {day:'Martes siguiente',t:'Un cliente grande',pic:'grande',g:'Comunicación, decisiones éticas y acompañamiento',
+  s:'La gerencia quiere sumar un cliente grande la próxima semana. Es una oportunidad importante, pero el equipo apenas empieza a estabilizarse.',
+  v:{cliente:'Después de lo que pasó con el cliente anterior, la gerencia insiste en que esta vez no se puede fallar.',merito:'Laura, que suele proponer soluciones, guarda silencio en la reunión.'},
+  o:[{t:'Aceptas sin condiciones y le pides al equipo trabajar los fines de semana.',b:-20,r:15,
+      c:'El cliente firma, pero el lunes dos personas piden incapacidad.'},
+     {t:'Revisas con el equipo qué es posible y llevas a la gerencia una propuesta con datos: empezar por fases y sumar dos personas de apoyo.',b:5,r:10,ok:true,rMerito:5,
+      c:'La gerencia acepta el plan. El cliente llega y el equipo lo recibe con aire.'}]}
+];
+const TOTAL=D.length, L='AB';
+const fresh=()=>({screen:'intro',i:0,B:35,R:50,flags:[],log:[],phase:'ask'});
+let st=fresh(), introT=0;
+const view=document.getElementById('view');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const up=()=>window.scrollTo({top:0,behavior:'smooth'});
+const clamp=v=>Math.max(0,Math.min(100,v));
+const sign=v=>v>0?`+${v}`:v<0?`−${-v}`:'0';
+const cls=v=>v>0?'up':v<0?'down':'zero';
+const eff=(d,o)=>({b:o.b,r:(o.rMerito!==undefined&&st.flags.includes('merito'))?o.rMerito:o.r});
+
+function hud(){
+  return `<div class="hud" id="hud">
+    <div class="meter m-b${st.B<=20?' low':''}" id="mB"><div class="lab"><span><svg viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg>Bienestar</span><b class="val" id="vB">${st.B}</b></div><div class="track"><div class="fill" id="fB" style="width:${st.B}%"></div></div><span class="delta" id="dB"></span></div>
+    <div class="meter m-r${st.R<=20?' low':''}" id="mR"><div class="lab"><span><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Resultados</span><b class="val" id="vR">${st.R}</b></div><div class="track"><div class="fill" id="fR" style="width:${st.R}%"></div></div><span class="delta" id="dR"></span></div>
+  </div>`;
+}
+function bump(k,d){
+  const v=st[k], fill=document.getElementById('f'+k), val=document.getElementById('v'+k), m=document.getElementById('m'+k), dl=document.getElementById('d'+k);
+  fill.style.width=v+'%'; val.textContent=v; m.classList.toggle('low',v<=20);
+  dl.className='delta '+cls(d); dl.textContent=sign(d); void dl.offsetWidth; dl.classList.add('show');
+}
+
+function introView(){
+  view.innerHTML=''; view.appendChild(document.getElementById('inicio').content.cloneNode(true));
+  const go=()=>{clearTimeout(introT); if(st.screen!=='intro')return; st.screen='case'; render(); up()};
+  document.getElementById('go').onclick=go; introT=setTimeout(go,10000);
+}
+function caseView(){
+  view.innerHTML=''; view.appendChild(document.getElementById('caso').content.cloneNode(true));
+  document.getElementById('start').onclick=()=>{st=fresh();st.screen='play';render();up()};
+}
+
+function playView(){
+  const d=D[st.i];
+  const extra=Object.keys(d.v||{}).filter(f=>st.flags.includes(f)).map(f=>d.v[f]);
+  const card=`<article class="card${st.phase==='ask'?' in':''}" id="card">
+      <div class="pic">${PIC[d.pic]}</div>
+      <div class="body">
+        <div class="day"><span>${esc(d.day)}</span><span>Decisión ${st.i+1} de ${TOTAL}</span></div>
+        <h2>${esc(d.t)}</h2>
+        <p class="stmt">${esc(d.s)}</p>
+        ${extra.map(x=>`<p class="twist">${esc(x)}</p>`).join('')}
+      </div>
+    </article>`;
+  let side;
+  if(st.phase==='ask'){
+    side=`<div class="choices">
+      <p class="q">¿Qué haces?</p>
+      ${d.o.map((o,k)=>`<button class="choice" type="button" id="op${k}" data-k="${k}"><span class="n">${L[k]}</span><span>${esc(o.t)}</span></button>`).join('')}
+      <p class="hint"><svg viewBox="0 0 24 24"><path d="M8 7l-4 5 4 5M16 7l4 5-4 5M4 12h16"/></svg>Toca una opción o desliza la tarjeta: a la izquierda para A, a la derecha para B.</p>
+    </div>`;
+  }else{
+    const k=st.log.at(-1), o=d.o[k], e=eff(d,o);
+    const over=st.B+e.b<=0||st.R+e.r<=0;
+    side=`<div class="result panel" style="padding:20px">
+      <span class="eyebrow">Lo que pasó</span>
+      <p class="chosen">Elegiste ${L[k]}: ${esc(o.t)}</p>
+      <p class="what">${esc(o.c)}</p>
+      <div class="chips"><span class="chip ${cls(e.b)}">Bienestar ${sign(e.b)}</span><span class="chip ${cls(e.r)}">Resultados ${sign(e.r)}</span></div>
+      <div class="row end"><button class="btn" id="next" type="button">${over||st.i===TOTAL-1?'Ver el desenlace':'Siguiente decisión'}</button></div>
+    </div>`;
+  }
+  view.innerHTML=hud()+`<div class="deck">${card}${side}</div>`;
+  if(st.phase==='ask')bindAsk(); else document.getElementById('next').onclick=next;
+}
+
+function bindAsk(){
+  const card=document.getElementById('card'), ops=[...view.querySelectorAll('.choice')];
+  ops.forEach(b=>b.onclick=()=>choose(+b.dataset.k));
+  let x0=null, dx=0, id=null;
+  card.addEventListener('pointerdown',e=>{x0=e.clientX;dx=0;id=e.pointerId;card.classList.add('drag');card.classList.remove('in')});
+  card.addEventListener('pointermove',e=>{
+    if(x0===null||e.pointerId!==id)return; dx=e.clientX-x0;
+    if(Math.abs(dx)>6&&!card.hasPointerCapture(id)){try{card.setPointerCapture(id)}catch(_){}}
+    card.style.transform=`translateX(${dx}px) rotate(${dx/18}deg)`;
+    ops[0].classList.toggle('lean',dx<-40); ops[1].classList.toggle('lean',dx>40);
+  });
+  const end=()=>{
+    if(x0===null)return; card.classList.remove('drag'); x0=null;
+    if(dx<-110)choose(0); else if(dx>110)choose(1); else{card.style.transform='';ops.forEach(o=>o.classList.remove('lean'))}
+  };
+  card.addEventListener('pointerup',end); card.addEventListener('pointercancel',end);
+}
+
+function choose(k){
+  if(st.phase!=='ask')return;
+  const d=D[st.i], o=d.o[k], e=eff(d,o), card=document.getElementById('card');
+  st.phase='busy';
+  card.style.transform=''; card.classList.add(k===0?'out-l':'out-r');
+  setTimeout(()=>{
+    st.log.push(k); st.phase='done'; playView();
+    if(o.flag)st.flags.push(o.flag);
+    requestAnimationFrame(()=>requestAnimationFrame(()=>{st.B=clamp(st.B+e.b); st.R=clamp(st.R+e.r); bump('B',e.b); bump('R',e.r)}));
+  },window.matchMedia('(prefers-reduced-motion:reduce)').matches?0:330);
+}
+
+function next(){
+  if(st.B===0||st.R===0||st.i===TOTAL-1){st.screen='end';render();up();return}
+  st.i++; st.phase='ask'; render(); up();
+}
+
+function ending(){
+  const B=st.B, R=st.R;
+  if(B===0)return{k:'early',t:'El equipo colapsó',x:'La presión fue demasiada: tres personas renunciaron en una semana y el proyecto se detuvo. Ningún resultado se sostiene con un equipo agotado.'};
+  if(R===0)return{k:'early',t:'El cliente se fue',x:'El equipo estaba tranquilo, pero el cliente canceló el contrato. Cuidar a las personas también implica cumplir lo que se promete.'};
+  if(B>=65&&R>=65)return{k:'eq',t:'Un equipo que confía y cumple',x:'Lograste los resultados que esperaba la gerencia sin dejar a nadie en el camino. El equipo recuperó el aire y confía en tu forma de liderar.'};
+  if(R>=65)return{k:'res',t:'Metas cumplidas, equipo agotado',x:'Los números salieron bien, pero el equipo pagó el precio. Si nada cambia, las renuncias y las incapacidades volverán pronto.'};
+  if(B>=65)return{k:'bien',t:'Un equipo tranquilo, pero sin rumbo',x:'El ambiente mejoró, pero los compromisos con los clientes quedaron en riesgo. Cuidar también implica orientar y poner límites claros.'};
+  return{k:'mid',t:'Todavía hay trabajo por hacer',x:'Algunas decisiones ayudaron y otras pesaron más de lo esperado. El equilibrio es posible: revisa en qué momentos se inclinó la balanza.'};
+}
+
+function endView(){
+  const f=ending();
+  const rows=st.log.map((k,i)=>{const d=D[i],ok=!!d.o[k].ok;return `<li><span class="dot ${ok?'right':'wrong'}"></span><span><b>${i+1}. ${esc(d.t)}</b><span class="muted"> · ${esc(d.g)}</span><br><span class="lbl ${ok?'right':'wrong'}">${ok?'Equilibraste':'La balanza se inclinó'}</span></span></li>`}).join('');
+  view.innerHTML=hud()+`<section class="panel">
+    <span class="eyebrow">${f.k==='early'?'Fin anticipado':'Tu desenlace'}</span>
+    <h2 class="fin ${f.k}">${esc(f.t)}</h2>
+    <p>${esc(f.x)}</p>
+    <h3 style="margin-top:6px">Tus decisiones</h3>
+    <ul class="sum">${rows}</ul>
+    <div class="rule"><h3>Lo que se pudo anticipar</h3><p style="margin-top:6px">Varias de estas situaciones se pudieron prever: las prioridades confusas, el cambio del cliente, la llegada de un cliente grande. Cuando te anticipas, planeas y te adaptas a tiempo, lograr resultados cuesta menos. Habilidades como el pensamiento estratégico, la adaptabilidad y la toma de riesgos te ayudan a allanar ese camino. Las descubrirás en la siguiente sección.</p></div>
+    <div class="rule"><h3>Para reflexionar</h3><p style="margin-top:6px">Más que un puesto, liderar es poner en práctica ciertas actitudes. ¿Quien lidera debe tener todas las respuestas? No exactamente. Su tarea es llegar a acuerdos claros, sostener conversaciones honestas y hacer una pausa a tiempo, para construir un equipo que confía y crece. El liderazgo que inspira alcanza las metas sin dejar a nadie en el camino, ni siquiera a quien timonea el barco.</p></div>
+    <div class="row between"><button class="btn ghost" type="button" id="case">Volver al caso</button>${f.k==='eq'?'':'<button class="btn" type="button" id="again">Intentarlo de nuevo</button>'}</div>
+  </section>`;
+  document.getElementById('case').onclick=()=>{st=fresh();st.screen='case';render();up()};
+  const ag=document.getElementById('again'); if(ag)ag.onclick=()=>{st=fresh();st.screen='play';render();up()};
+}
+
+function render(){if(st.screen==='intro')introView();else if(st.screen==='case')caseView();else if(st.screen==='play')playView();else endView()}
+render();
+
+}
+</script>
+</body>
+</html>
